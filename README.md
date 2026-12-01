@@ -50,21 +50,38 @@ Extracted from the device's USB descriptors (`lsusb_1d6c_0103.txt`):
 ## Dependencies
 
 ### 1. Build Dependencies
-You need the FreeBSD base compiler toolchain (`cc`/`clang` and `make`, included in the base system) and the **kernel source tree** matching your running kernel in `/usr/src`:
+Building a kernel module requires the BSD `make` (`bmake`), `clang`/`cc`, `lld` linker, base development headers, and the **kernel source tree** matching your running kernel in `/usr/src`:
+
+- **On GhostBSD** (development tools and `make` are **not** installed by default):
+  - **GhostBSD 25.x+ (PkgBase)**:
+    ```sh
+    sudo pkg update
+    sudo pkg install -y GhostBSD-bmake GhostBSD-clang GhostBSD-lld GhostBSD-clibs-dev GhostBSD-src
+    ```
+    *(Alternatively, to install the full GhostBSD base development set: `sudo pkg install -y -g 'GhostBSD*-dev' GhostBSD-bmake GhostBSD-clang GhostBSD-lld GhostBSD-src`)*
+  - **Older GhostBSD 24.x**:
+    ```sh
+    sudo pkg update
+    sudo pkg install -y os-generic-userland-devtools bmake GhostBSD-src
+    ```
 
 - **On FreeBSD**:
-  If `/usr/src/sys` is not present, install it via `git` or `src.txz` matching `uname -r`:
-  ```sh
-  # Example for FreeBSD 14.2-RELEASE (adjust version to match `uname -r`)
-  fetch https://download.freebsd.org/releases/$(uname -m)/$(uname -r)/src.txz
-  sudo tar -C / -xzf src.txz
-  ```
-- **On GhostBSD**:
-  Install the GhostBSD source package matching your kernel:
-  ```sh
-  sudo pkg install -y GhostBSD-src
-  ```
-  Verify that `/usr/src/sys/conf/kmod.mk` exists before building.
+  - Standard FreeBSD installations already include `make`, `cc` (`clang`), and `ld` in the base system. If `/usr/src/sys` is not present, install `src.txz` matching `uname -r`:
+    ```sh
+    # Example for FreeBSD 14.2-RELEASE (matches your running `uname -r`)
+    fetch https://download.freebsd.org/releases/$(uname -m)/$(uname -r)/src.txz
+    sudo tar -C / -xzf src.txz
+    ```
+  - If you use **FreeBSD PkgBase** without the development set installed:
+    ```sh
+    sudo pkg install -y FreeBSD-bmake FreeBSD-clang FreeBSD-lld FreeBSD-clibs-dev FreeBSD-src
+    ```
+
+Verify that all build tools and kernel sources are available before compiling:
+```sh
+which make cc ld
+ls /usr/src/sys/conf/kmod.mk
+```
 
 ### 2. Runtime & Testing Dependencies
 No external kernel modules are required (`usb` is built into the GENERIC kernel). To inspect and test `/dev/video0` from userland, install:
@@ -83,6 +100,8 @@ Copy this directory to your FreeBSD or GhostBSD machine and run:
 cd Intelbras_HD_WCI720p
 make
 ```
+
+*(If you installed `bmake` from ports and `make` is not in `$PATH`, run `bmake` instead.)*
 
 If your kernel sources are located in a non-default path, specify `SYSDIR`:
 
